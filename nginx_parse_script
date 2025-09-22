@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+
+# This code is used to parse nginx log file and analyse to give certain parameters: code status, data and request path
+# Note that this script will work with any log file thar matches the provided format:
+# {"time": "*", "remote_ip": "*", "remote_user": "-", "request": "*", "response": *, "bytes": *, "referrer": "-", "agent": "*"}
+
+import urllib.request
+import csv
+import json
+import pandas as pd
+import sys
+
+# To allow python to access remote links to extract nginx log data
+# comment out URL block if using local cvs file.
+# sys.argv[1] = "https://raw.githubusercontent.com/elastic/examples/refs/heads/master/Common%20Data%20Formats/nginx_json_logs/nginx_json_logs"  # Replace with your desired URL
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        url = sys.argv[1]
+        print(f"The provided URL is: {url}")
+    else:
+        print('Please provide a URL as an argument: "URL"' )
+
+#Qeuring the URL provided
+url = sys.argv[1]
+try:
+    with urllib.request.urlopen(url) as response:
+         # Read the data
+        data = response.read()
+        # Decode the bytes to a string (assuming UTF-8 encoding)
+        content = data.decode('utf-8')
+        #print(content)
+except urllib.error.URLError as e:
+    print(f"Error accessing URL: {e.reason}")
+
+# Parse each line into a dictionary
+entries = [json.loads(line) for line in content.strip().split('\n')]
+
+# Writing to CSV
+with open('log_nginx.csv', mode='w', newline='', encoding='utf-8') as file:
+    writer = csv.DictWriter(file, fieldnames=entries[0].keys())
+    writer.writeheader()
+    writer.writerows(entries)
+
+print("Nginx logs extracted from URL, saved as 'log_nginx.csv'")
+print()
+
+# This code access the saved CSV file. Change name if using different cvs file
+data = pd.read_csv("log_nginx.csv")
+
+# Q.1. Filtering for success codes in the response list, main list called form data.response
+success_list = [ i for i in data.response if i <= 399]
+# print(success_list)
+success_code = (len(success_list))
+print(f"Total number of success codes: {success_code}")
+
+# Function for filtering for client error codes in the response list, main list called from data.response
+lower_bound = 400
+upper_bound = 499
+
+def is_in_range(num):
+    return lower_bound <= num <= upper_bound
+
+client_error_list = list(filter(is_in_range, data.response))
+# print(client_error_list)
+client_error = (len(client_error_list))
+print(f"Total number of client error status codes: {client_error}")
+
+# filtering for server side error codes in the response list, main list called from data.response
+server_error_list = [ i for i in data.response if i >= 500]
+# print(server_error_list)
+server_error = (len(server_error_list))
+print(f"Total number of server error status codes: {server_error}")
+
+# Q.2 The total data transferred in bytes from data.bytes
+all_byte = sum(data.bytes)
+gb_convertion = int(all_byte)/(1024**3)
+final_gb_value = (round(gb_convertion, 2))
+print(f"Total amount of data transferred: {final_gb_value} GB")
+
+# Q.3. For number of request to each unique path
+# print(data.request)
+product1 = [req for req in data.request if "product_1" in req]
+path1 = (len(product1))
+print(f"Number of requests to unique path (product_1): {path1}")
+
+product2 = [req for req in data.request if "product_2" in req]
+path2 = (len(product2))
+print(f"Number of requests to unique path (product_2): {path2}")
+
+product3 = [req for req in data.request if "product_3" in req]
+path3 = (len(product3))
+print(f"Number of requests to unique path (product_3): {path3}")
