@@ -1,20 +1,20 @@
 ## NGINX LOG PARSE SCRIPT
 
 This python script is used to parse nginx log files. 
-It uses provided URL passed on the cli as argument to extract and parse the log files.
-It analyses the logs and return the following:
+The script accepts a user-provided URL as a command-line (CLI) argument, which it then uses to retrieve, extract, and parse the associated log files.
+It analyzes the logs and return the following metrics:
 1. Status codes
-2. Data in GB
-3. Unique path
+2. Total amount of data transfered in GB
+3. Number of requests to each unique path
 
 **NB:**
 1. The user must install pandas
-2. The nginx log should have the format as shown the link below
+2. The nginx log should have the format as shown the [link](https://raw.githubusercontent.com/elastic/examples/refs/heads/master/Common%20Data%20Formats/nginx_json_logs/nginx_json_logs)
 
 
 
 ## How to use script
-Run the script as a python code on the command line parsing the URL as a command line argument in " ".  
+Run the script as a python code on the command line parsing the URL as a command line argument in quotes (" ").  
 
 
 ## Answers to the challenge:
